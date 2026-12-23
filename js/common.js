@@ -94,10 +94,15 @@
       if (error) throw error;
       return (data && data[0]) || null;
     },
-    /** Downloads the original saved PDF (never regenerated). */
+    /**
+     * Downloads the original saved PDF (never regenerated).
+     * Records from the public list have no pdf_path, so it is looked up by certificate ID.
+     */
     async getSavedPdf(record) {
       if (record.sample) return samplePdf(record);
-      const { data, error } = await db().storage.from(BUCKET).download(record.pdf_path);
+      const path = record.pdf_path || (await api.getPublished(record.certificate_id))?.pdf_path;
+      if (!path) throw new Error(`Certificate ${record.certificate_id} is no longer published.`);
+      const { data, error } = await db().storage.from(BUCKET).download(path);
       if (error) throw error;
       return data; // Blob
     },

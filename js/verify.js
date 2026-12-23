@@ -62,9 +62,11 @@
     const frame = document.getElementById("v-pdf");
     try {
       const blob = await api.getSavedPdf(rec);
+      const download = document.getElementById("v-download");
+      download.addEventListener("click", () => downloadBlob(blob, `${rec.certificate_id}.pdf`));
+      download.disabled = false;
       await renderPdf(blob, frame);
       if (rec.sample) frame.insertAdjacentHTML("afterbegin", '<span class="sample-tag">Sample preview</span>');
-      document.getElementById("v-download").addEventListener("click", () => downloadBlob(blob, `${rec.certificate_id}.pdf`));
     } catch (err) {
       console.error(err);
       frame.innerHTML = '<p class="loading">The certificate file could not be opened. Please try again.</p>';
