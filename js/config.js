@@ -14,7 +14,7 @@ window.SYK_CONFIG = {
   SITE_URL: "",
 
   // Header and hero links. Leave empty to hide the button (no invented destinations).
-  STORE_URL: "", // "Explore Yojan Store" and "Shop Now"
+  STORE_URL: "/store.html", // "Explore Yojan Store" and "Shop Now"
   CART_URL: "",  // "Cart"
 
   // Organisation details printed on certificates

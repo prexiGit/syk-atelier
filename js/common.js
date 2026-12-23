@@ -5,6 +5,8 @@
   const CFG = window.SYK_CONFIG || {};
   const isConfigured = Boolean(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
   const BUCKET = "certificates";
+  const PRODUCT_BUCKET = "products";
+  const AVAILABILITY = { in_stock: "In stock", made_to_order: "Made to order", sold_out: "Sold out" };
 
   const siteUrl = () => (CFG.SITE_URL || window.location.origin).replace(/\/+$/, "");
   const verifyUrl = (id) => `${siteUrl()}/certificate/${encodeURIComponent(id)}`;
@@ -27,6 +29,18 @@
     return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-IN", {
       day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
     });
+  }
+
+  /** 1499 → "₹1,499"; paise are shown only when there are any. */
+  function formatPrice(value) {
+    const n = Number(value);
+    return `₹${n.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
+  }
+
+  /** Public address of a product photo. In preview mode photos are already browser URLs. */
+  function photoUrl(path) {
+    if (!isConfigured) return path;
+    return db().storage.from(PRODUCT_BUCKET).getPublicUrl(path).data.publicUrl;
   }
 
   function esc(s) {
@@ -89,6 +103,13 @@
       const { data, error } = await db().storage.from(BUCKET).download(record.pdf_path);
       if (error) throw error;
       return data; // Blob
+    },
+    /** Yojan Store: products the admin has chosen to show, newest first. */
+    async listProducts() {
+      if (!isConfigured) return [];
+      const { data, error } = await db().from("products").select("*").eq("is_visible", true).order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
     },
   };
 
@@ -341,6 +362,7 @@
     shopLink,
     CFG, isConfigured, db, api, BUCKET, siteUrl, verifyUrl, formatDate, esc,
     renderPdf, downloadBlob, loadPdfTools, trapFocus, SAMPLES,
+    PRODUCT_BUCKET, AVAILABILITY, formatPrice, photoUrl,
   };
 
   document.addEventListener("DOMContentLoaded", () => {
