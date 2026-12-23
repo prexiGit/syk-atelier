@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yojan Store · The SYK Atelier</title>
+  <meta name="description" content="Handmade crochet pieces from The SYK Atelier, India." />
+  <meta name="theme-color" content="#D8C5AD" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="lux">
+  <header data-site-header="solid"></header>
+
+  <main>
+    <section class="lux-hero lux-glow store-hero" data-sparkles>
+      <div class="container wide">
+        <p class="eyebrow-lines">Handmade crochet</p>
+        <h1 class="lux-title"><span class="accent-text">Yojan</span> Store</h1>
+        <p class="lux-lede">Crochet essentials for the modern dreamer. Made with creativity, care and craftsmanship.</p>
+      </div>
+    </section>
+
+    <section class="section store-list" aria-label="Products">
+      <div class="container wide">
+        <div class="directory-meta"><span class="count-chip" id="count" aria-live="polite">Loading…</span></div>
+        <ul class="grid product-grid" id="products" aria-busy="true"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer data-site-footer></footer>
+
+  <!-- Product details -->
+  <div class="modal" id="product-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pm-name" tabindex="-1">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow" id="pm-category"></p>
+          <h2 id="pm-name"></h2>
+        </div>
+        <button class="modal-x" type="button" aria-label="Close" data-close></button>
+      </div>
+      <div class="product-body">
+        <div class="gallery">
+          <div class="gallery-main"><img id="pm-photo" alt="" /></div>
+          <div class="gallery-thumbs" id="pm-thumbs"></div>
+        </div>
+        <div class="product-info">
+          <p class="price-row" id="pm-price"></p>
+          <p id="pm-availability"></p>
+          <p class="product-desc" id="pm-desc"></p>
+          <dl class="facts" id="pm-facts"></dl>
+          <button class="btn" type="button" disabled>Order Now · Coming soon</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/config.js"></script>
+  <script src="/vendor/supabase-js-2.119.2.min.js" defer></script>
+  <script src="/js/common.js" defer></script>
+  <script src="/js/store.js" defer></script>
+</body>
+</html>

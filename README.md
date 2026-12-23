@@ -10,6 +10,7 @@ No build step and no npm install: every library is included in `/vendor`.
 | --- | --- | --- |
 | Homepage | `/` | Hero from the client reference, menu, Shop Now / Cart, Explore Yojan Store, Internship Opportunities |
 | Internship Opportunities | `/internships.html` | Completed-student directory (name, internship, completion date, View Certificate) |
+| Yojan Store | `/store.html` | Products added in the admin: photos, name, price, details. Display only, no cart or checkout |
 | Certificate view | modal on the directory | Shows the **saved original PDF**, certificate ID, valid status, Download |
 | Verification (QR target) | `/certificate/SYK-2026-0001` | Valid / invalid status, details, saved PDF, Download. Never regenerates anything |
 | Admin | `/admin/` | Email + password login, dashboard, student records, Add New Student |
@@ -29,6 +30,15 @@ No build step and no npm install: every library is included in `/vendor`.
 
 Published certificates can't be edited, so the stored PDF stays the original.
 
+## Products
+
+**Admin → Products** adds, edits, hides and deletes store products. Each has 1 to 4 photos (reduced to
+1600 px in the browser before upload), a name and a price, plus optional old price, category, size,
+colour, material, description and availability. A saved product appears in the store straight away
+unless "Show this product on the website" is off. "Order Now" is shown as "Coming soon".
+
+This needs [`supabase/products.sql`](supabase/products.sql) to be run once in the Supabase SQL Editor.
+
 ## Security
 
 - Only the public **anon** key goes in `js/config.js`. Never put the service-role key in any file here.
@@ -36,6 +46,8 @@ Published certificates can't be edited, so the stored PDF stays the original.
   that return **published** certificates only and leave out father's name, roll number and
   college (those appear only on the certificate PDF itself).
 - Storage bucket is **private**. A visitor can download a PDF only if its certificate is published.
+- Products: visitors can read only visible products. Photos are in the **public** `products` bucket;
+  only admins can upload or delete them.
 - Admin actions require a Supabase user listed in `public.admins`. Turn off public sign-ups.
 
 ## Setup
@@ -43,6 +55,7 @@ Published certificates can't be edited, so the stored PDF stays the original.
 ### 1. Supabase
 1. Create a project at supabase.com.
 2. **SQL Editor → New query** → paste [`supabase/schema.sql`](supabase/schema.sql) → Run.
+   Then do the same with [`supabase/products.sql`](supabase/products.sql).
 3. **Authentication → Sign In / Providers**: turn off "Allow new users to sign up".
 4. **Authentication → Users → Add user**: create the admin (email, password, auto-confirm).
 5. Make that user an admin (SQL editor):
@@ -56,7 +69,7 @@ Published certificates can't be edited, so the stored PDF stays the original.
 | --- | --- |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Supabase → Project Settings → API |
 | `SITE_URL` | The live address, e.g. `https://your-site.netlify.app`. **Printed in every QR code**, so set it before issuing real certificates |
-| `STORE_URL`, `CART_URL` | Yojan Store and cart links. Until set, those buttons are shown but go nowhere |
+| `STORE_URL`, `CART_URL` | Store page (`/store.html`) and cart link. While one is empty, its button is shown but goes nowhere |
 | `ORG_ADDRESS`, `ORG_CONTACT` | Optional lines under the letterhead on certificates |
 | `SIGNATURE_IMAGE`, `SEAL_IMAGE` | Optional transparent PNGs, e.g. `/assets/images/signature.png`. Without them the certificate shows a signature line and a "SEAL" circle for a physical stamp |
 
@@ -87,13 +100,15 @@ does not claim any University affiliation.
 ## Files
 
 ```
-index.html, internships.html, certificate.html, admin/index.html
+index.html, store.html, internships.html, certificate.html, admin/index.html
 css/styles.css              design system (palette, type, components)
 js/config.js                settings (keys, URLs, signature/seal)
 js/common.js                header/menu, data access, PDF viewer, sample data
-js/internships.js, js/verify.js, js/admin.js
+js/internships.js, js/verify.js, js/store.js
+js/admin.js, js/admin-products.js
 js/certificate-pdf.js       certificate template (jsPDF + QRCode.js)
 supabase/schema.sql         tables, RLS, functions, storage bucket and policies
+supabase/products.sql       store products: table, RLS, photo bucket
 vendor/                     supabase-js 2.119.2, jsPDF 2.5.2, QRCode.js 1.0.0, pdf.js 4.10.38
 fonts/                      Playfair Display, DM Sans (self-hosted; fonts/ttf is used inside the PDF)
 netlify.toml                redirects + headers 

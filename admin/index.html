@@ -48,6 +48,8 @@
         <a href="#/dashboard" data-route="dashboard"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="4" rx="1.5"/><rect x="11" y="9" width="6" height="8" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/></svg>Dashboard</a>
         <a href="#/new" data-route="new"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.5v7M6.5 10h7"/></svg>Add New Student</a>
         <a href="#/students" data-route="students"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h12M4 10h12M4 15h8"/></svg>Student Records</a>
+        <a href="#/products" data-route="products"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h12l-.8 10H4.8L4 7Z"/><path d="M7 7V5.5a3 3 0 0 1 6 0V7"/></svg>Products</a>
+        <a href="#/product" data-route="product"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="14" height="14" rx="3"/><path d="M10 6.5v7M6.5 10h7"/></svg>Add Product</a>
       </nav>
       <div class="foot">
         <span class="who" id="who"></span>
@@ -148,7 +150,91 @@
 
         <div class="form-card is-lead" id="issue-result" hidden style="text-align:center;padding:clamp(28px,4vw,48px)"></div>
       </section>
+
+      <!-- Products -->
+      <section id="route-products" hidden>
+        <div class="admin-head">
+          <div>
+            <p class="eyebrow">Yojan Store</p>
+            <h1>All <span class="accent-text">products</span></h1>
+          </div>
+          <div class="form-actions" style="margin:0">
+            <a class="btn btn-ghost" href="/store.html" target="_blank" rel="noopener">View store</a>
+            <a class="btn" href="#/product">+ Add Product</a>
+          </div>
+        </div>
+        <div class="panel"><div class="table-wrap" id="products-table"></div></div>
+      </section>
+
+      <!-- Add / edit product -->
+      <section id="route-product" hidden>
+        <div class="admin-head">
+          <div>
+            <p class="eyebrow">Yojan Store</p>
+            <h1 id="product-title">Add a <span class="accent-text">product</span></h1>
+          </div>
+        </div>
+
+        <div class="panel" id="product-missing" hidden><div class="empty flat"><h3>Product not found</h3><p>It may have been deleted, or the products could not be loaded.</p><p style="margin-top:20px"><a class="btn btn-sm" href="#/products">Back to products</a></p></div></div>
+
+        <form id="product-form" class="form-steps" novalidate hidden>
+          <div class="form-card is-lead">
+            <div class="form-card-head"><span class="num">1</span><div><h2><span class="k">Step 1:</span> Photos</h2><p>1 to 4 photos. The main photo is shown first in the store.</p></div></div>
+            <div class="field">
+              <div class="photo-picker">
+                <ul id="photo-list"></ul>
+                <label class="photo-add" id="photo-add">
+                  <input type="file" id="p-photos" accept="image/*" multiple aria-label="Add photos" />
+                  <span aria-hidden="true">+</span>Add photos
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="form-card-head"><span class="num">2</span><div><h2><span class="k">Step 2:</span> Name and price</h2><p>These are shown on the product card.</p></div></div>
+            <div class="form-grid">
+              <div class="field"><label for="p-name">Product name</label><input class="input" id="p-name" maxlength="120" autocomplete="off" placeholder="e.g. Crochet Halter Top" /></div>
+              <div class="field"><label for="p-category">Category (optional)</label><input class="input" id="p-category" maxlength="60" placeholder="e.g. Tops, Bags, Accessories" /></div>
+              <div class="field"><label for="p-price">Price (₹)</label><input class="input" id="p-price" type="number" inputmode="decimal" min="1" step="any" placeholder="e.g. 1499" /></div>
+              <div class="field"><label for="p-mrp">Old price (₹, optional)</label><input class="input" id="p-mrp" type="number" inputmode="decimal" min="1" step="any" /><span class="hint">Shown crossed out next to the price.</span></div>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="form-card-head"><span class="num">3</span><div><h2><span class="k">Step 3:</span> Details</h2><p>Optional. Empty fields are not shown on the website.</p></div></div>
+            <div class="form-grid">
+              <div class="field full"><label for="p-description">Description</label><textarea class="textarea" id="p-description" maxlength="1500"></textarea></div>
+              <div class="field"><label for="p-sizes">Size</label><input class="input" id="p-sizes" maxlength="120" placeholder="e.g. S, M, L or Free size" /></div>
+              <div class="field"><label for="p-colours">Colour</label><input class="input" id="p-colours" maxlength="120" placeholder="e.g. Ivory, Beige" /></div>
+              <div class="field"><label for="p-material">Material</label><input class="input" id="p-material" maxlength="120" placeholder="e.g. 100% cotton yarn" /></div>
+              <div class="field"><label for="p-availability">Availability</label><select class="select" id="p-availability"><option value="in_stock">In stock</option><option value="made_to_order">Made to order</option><option value="sold_out">Sold out</option></select></div>
+              <label class="check full"><input type="checkbox" id="p-is_visible" checked /><span>Show this product on the website</span></label>
+            </div>
+            <p class="alert" id="product-error" role="alert" hidden style="margin-top:20px"></p>
+            <div class="form-actions" style="margin-top:24px">
+              <a class="btn btn-ghost" href="#/products">Cancel</a>
+              <button class="btn btn-accent" type="submit" id="product-save">Add product</button>
+            </div>
+          </div>
+        </form>
+      </section>
     </main>
+  </div>
+
+  <!-- Delete product confirmation -->
+  <div class="modal" id="product-delete-modal" role="dialog" aria-modal="true" aria-labelledby="pdel-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-dialog confirm-dialog">
+      <p class="eyebrow">Delete product</p>
+      <h2 id="pdel-title">Delete <span id="pdel-name"></span>?</h2>
+      <p class="muted">The product and its photos will be removed permanently. To take it off the website for now, use Hide instead.</p>
+      <p class="alert" id="pdel-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="btn btn-ghost" type="button" id="pdel-cancel">Cancel</button>
+        <button class="btn btn-danger" type="button" id="pdel-confirm">Delete product</button>
+      </div>
+    </div>
   </div>
 
   <!-- Delete confirmation -->
@@ -173,6 +259,7 @@
   <script src="/vendor/qrcode-1.0.0.min.js" defer></script>
   <script src="/js/common.js" defer></script>
   <script src="/js/certificate-pdf.js" defer></script>
+  <script src="/js/admin-products.js" defer></script>
   <script src="/js/admin.js" defer></script>
 </body>
 </html>

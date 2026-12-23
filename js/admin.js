@@ -6,6 +6,7 @@
 
   let previewMode = false;
   let records = [];
+  const products = window.SYKAdminProducts;
 
   /* ---------------- Auth ---------------- */
   function show(view) {
@@ -32,6 +33,7 @@
 
   $("open-preview").addEventListener("click", () => {
     previewMode = true;
+    products.setPreview(true);
     $("preview-app").hidden = false;
     enterApp("Preview mode");
   });
@@ -98,12 +100,17 @@
 
   /* ---------------- Routing ---------------- */
   function route() {
-    const r = (location.hash.replace("#/", "") || "dashboard").split("?")[0];
-    const name = ["dashboard", "students", "new"].includes(r) ? r : "dashboard";
-    ["dashboard", "students", "new"].forEach((n) => ($(`route-${n}`).hidden = n !== name));
+    const [r, query] = location.hash.replace("#/", "").split("?");
+    const names = ["dashboard", "students", "new", "products", "product"];
+    const name = names.includes(r) ? r : "dashboard";
+    const productId = new URLSearchParams(query).get("id");
+    const navName = name === "product" && productId ? "products" : name;
+    names.forEach((n) => ($(`route-${n}`).hidden = n !== name));
     document.querySelectorAll(".admin-nav a").forEach((a) => {
-      if (a.dataset.route === name) a.setAttribute("aria-current", "page");
-      else a.removeAttribute("aria-current");
+      if (a.dataset.route === navName) {
+        a.setAttribute("aria-current", "page");
+        a.scrollIntoView({ block: "nearest", inline: "center" }); // the menu scrolls sideways on phones
+      } else a.removeAttribute("aria-current");
     });
     if (name === "dashboard") renderDashboard();
     if (name === "students") $("all-table").innerHTML = table(records);
@@ -111,6 +118,8 @@
       $("student-form").hidden = false;
       $("issue-result").hidden = true;
     }
+    if (name === "products") products.showList();
+    if (name === "product") products.showForm(productId);
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", () => !$("view-app").hidden && route());
