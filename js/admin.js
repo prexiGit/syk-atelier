@@ -273,14 +273,10 @@
 
   /* ---------------- Issue certificate ---------------- */
   const FIELDS = [
-    "student_name", "father_name", "course_name", "semester", "roll_number", "college_name",
-    "training_name", "start_date", "end_date", "hours", "academic_year", "duties",
+    "salutation", "student_name", "father_name", "course_name", "semester", "roll_number", "college_name",
+    "training_name", "start_date", "end_date", "hours", "academic_year",
     "signatory_name", "signatory_designation",
   ];
-
-  const duties = $("f-duties");
-  duties.addEventListener("input", () => ($("duties-count").textContent = duties.value.length));
-  $("student-form").addEventListener("reset", () => setTimeout(() => ($("duties-count").textContent = "0")));
 
   function readForm() {
     const v = {};

@@ -50,29 +50,26 @@
   /* ---------------- Sample data (preview only, before Supabase is connected) ---------------- */
   const SAMPLES = [
     {
-      certificate_id: "SYK-2026-0003", student_name: "Ananya Sharma", father_name: "Rajesh Sharma",
+      certificate_id: "SYK-2026-0003", salutation: "Ms.", student_name: "Ananya Sharma", father_name: "Rajesh Sharma",
       course_name: "B.Sc. (Home Science)", semester: "VI", roll_number: "2023/HS/1148",
       college_name: "Government College for Women, Jaipur", training_name: "Crochet Product Design Internship",
       start_date: "2026-08-03", end_date: "2026-10-31", hours: 160, academic_year: "2026-27",
-      duties: "Designed and produced crochet accessories from pattern to finished piece; prepared yarn and material costing sheets; photographed products for the online catalogue; assisted in packing and dispatch of customer orders.",
       signatory_name: "Founder & Creative Director", signatory_designation: "The SYK Atelier",
       status: "published", issued_at: "2026-11-12T10:00:00Z",
     },
     {
-      certificate_id: "SYK-2026-0002", student_name: "Priya Meena", father_name: "Suresh Chand Meena",
+      certificate_id: "SYK-2026-0002", salutation: "Ms.", student_name: "Priya Meena", father_name: "Suresh Chand Meena",
       course_name: "B.A.", semester: "IV", roll_number: "BA-24-0632",
       college_name: "Maharani College, Jaipur", training_name: "Handmade Textile & Crochet Internship",
       start_date: "2026-07-01", end_date: "2026-09-15", hours: 128, academic_year: "2026-27",
-      duties: "Learned foundation and advanced crochet stitches; produced sample swatches and two complete garments; maintained a daily work diary; supported workshop preparation for walk-in learners.",
       signatory_name: "Founder & Creative Director", signatory_designation: "The SYK Atelier",
       status: "published", issued_at: "2026-09-20T10:00:00Z",
     },
     {
-      certificate_id: "SYK-2026-0001", student_name: "Kavya Agarwal", father_name: "Manoj Agarwal",
+      certificate_id: "SYK-2026-0001", salutation: "Ms.", student_name: "Kavya Agarwal", father_name: "Manoj Agarwal",
       course_name: "B.Des. (Fashion Design)", semester: "V", roll_number: "FD-22-017",
       college_name: "Jaipur School of Design", training_name: "Crochet Fashion Studio Internship",
       start_date: "2026-05-04", end_date: "2026-07-10", hours: 136, academic_year: "2025-26",
-      duties: "Assisted in developing a crochet capsule collection; created technical sketches and stitch charts; sourced and tested yarns; documented the production process for social media.",
       signatory_name: "Founder & Creative Director", signatory_designation: "The SYK Atelier",
       status: "published", issued_at: "2026-07-18T10:00:00Z",
     },

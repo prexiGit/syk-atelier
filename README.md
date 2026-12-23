@@ -17,11 +17,11 @@ No build step and no npm install: every library is included in `/vendor`.
 
 ## How issuing works
 
-1. Admin fills the 14 fields of **Add New Student** (student, father's name, course, semester,
-   roll no., college, internship name, start and completion dates, hours ≥ 120, academic year,
-   duties, signatory name and designation) and confirms the details.
+1. Admin fills the 14 fields of **Add New Student** (Ms./Mr., student, father's name, course,
+   semester, roll no., college, internship name, start and completion dates, hours ≥ 120,
+   academic year, signatory name and designation) and confirms the details.
 2. The record is saved as **draft**; the database assigns the ID `SYK-<year>-<0001>`.
-3. The browser builds the certificate PDF (A4 portrait, `js/certificate-pdf.js`) with a QR code
+3. The browser builds the certificate PDF (A4 landscape, `js/certificate-pdf.js`) with a QR code
    for `SITE_URL/certificate/<ID>`.
 4. The PDF is uploaded to the private Supabase Storage bucket `certificates`.
 5. Only after the upload succeeds is the record switched to **published**, so it appears on the
@@ -56,6 +56,7 @@ This needs [`supabase/products.sql`](supabase/products.sql) to be run once in th
 1. Create a project at supabase.com.
 2. **SQL Editor → New query** → paste [`supabase/schema.sql`](supabase/schema.sql) → Run.
    Then do the same with [`supabase/products.sql`](supabase/products.sql).
+   Both files are safe to run again after an update; run the new version **before** deploying the site.
 3. **Authentication → Sign In / Providers**: turn off "Allow new users to sign up".
 4. **Authentication → Users → Add user**: create the admin (email, password, auto-confirm).
 5. Make that user an admin (SQL editor):
@@ -90,12 +91,19 @@ nothing. Serve the folder with any static server, e.g. `npx serve .` (the pretty
 
 ## Certificate format
 
-The certificate includes every field from the brief: student name, father's name, course,
-semester, roll number, college, internship name, organisation, start and completion dates,
-total hours (minimum 120), academic year, duties and responsibilities, authorized signature,
-seal and QR verification. The wording should be checked against Appendix-III of the
-University of Rajasthan internship guidelines before real certificates are issued. The site
-does not claim any University affiliation.
+The certificate uses the wording of the official "Certificate of Internship" format (NEP 2020
+Undergraduate Curriculum) supplied by the client. Keep that wording when changing the design.
+
+- **Filled in from the form:** Ms./Mr. (which also sets D/o or S/o), student, father's name, course,
+  semester, roll number, college, academic year, start and completion dates, signing authority.
+- **Website only, not printed:** internship name and exact hours. The format has a fixed
+  "minimum 120 hours".
+- **Added to the format:** letterhead and certificate number.
+- **Left out:** the format's notes to the institute, such as "(may be more than one)" and
+  "(Static QR Code will not accepted)".
+
+A certificate issued earlier keeps its saved PDF. A new design applies only to new certificates.
+The site does not claim any University affiliation.
 
 ## Files
 

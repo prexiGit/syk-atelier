@@ -18,6 +18,7 @@ create table if not exists public.certificates (
   id                    uuid primary key default gen_random_uuid(),
   certificate_id        text not null unique default public.next_certificate_id(),
 
+  salutation            text,                 -- 'Ms.' or 'Mr.', see section 2b
   student_name          text not null check (char_length(student_name) between 2 and 120),
   father_name           text not null check (char_length(father_name) between 2 and 120),
   course_name           text not null check (char_length(course_name) between 1 and 120),
@@ -30,7 +31,7 @@ create table if not exists public.certificates (
   end_date              date not null,
   hours                 integer not null check (hours >= 120 and hours <= 2000),
   academic_year         text not null check (academic_year ~ '^\d{4}-\d{2}$'),
-  duties                text not null check (char_length(duties) between 2 and 600),
+  duties                text,                 -- no longer used, see section 2b
 
   signatory_name        text not null check (char_length(signatory_name) between 2 and 80),
   signatory_designation text not null check (char_length(signatory_designation) between 2 and 80),
@@ -46,6 +47,15 @@ create table if not exists public.certificates (
 );
 
 create index if not exists certificates_status_idx on public.certificates (status, issued_at desc);
+
+-- 2b. Official "Certificate of Internship" format (NEP 2020).
+--     Brings a table created with an earlier version of this file up to date. No data is removed.
+--     salutation: Ms. prints "D/o", Mr. prints "S/o". Required by the admin form; empty only on older rows.
+--     duties: the official wording has no place for it, so it is optional and kept only for older rows.
+alter table public.certificates add column if not exists salutation text;
+alter table public.certificates drop constraint if exists salutation_allowed;
+alter table public.certificates add constraint salutation_allowed check (salutation in ('Ms.', 'Mr.'));
+alter table public.certificates alter column duties drop not null;
 
 -- 3. Administrators
 create table if not exists public.admins (
