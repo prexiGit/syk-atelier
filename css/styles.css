@@ -529,11 +529,17 @@ table.records { width: 100%; min-width: 900px; border-collapse: collapse; font-s
 
 /* ---------- Yojan Store ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.store-hero { padding-bottom: clamp(16px, 2vw, 28px); }
+.store-hero { padding: clamp(28px, 3.4vw, 48px) 0 clamp(12px, 1.4vw, 20px); }
+.store-hero .lux-title { font-size: clamp(36px, 4vw, 56px); margin-top: 12px; }
+.store-hero .lux-lede { margin-top: 12px; font-size: 16px; }
 .store-hero .eyebrow-lines { margin-top: 0; }
 .store-list { padding-top: 12px; padding-bottom: clamp(64px, 9vw, 120px); }
+.store-list .container { max-width: 1480px; }
+.store-list .directory-meta { margin-bottom: 20px; }
+/* Small shop cards: as many columns as fit, and the same card size however few products there are. */
+.product-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); justify-content: start; gap: 20px; }
 .product-card {
-  height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius);
+  position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-sm);
   background: linear-gradient(180deg, #f7f0e6 0%, #ece0cf 100%);
   box-shadow: 0 0 0 1px rgba(130,117,104,.3), var(--shadow);
   transition: transform .35s var(--ease), box-shadow .35s var(--ease);
@@ -541,27 +547,36 @@ table.records { width: 100%; min-width: 900px; border-collapse: collapse; font-s
 .product-card:hover { transform: translateY(-4px); box-shadow: var(--glow); }
 .product-card .photo { position: relative; aspect-ratio: 4 / 5; background: var(--bg-2); }
 .product-card .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.product-card .body { flex: 1; display: flex; flex-direction: column; padding: 22px; }
-.product-card .training { color: var(--accent); font-size: 14px; font-weight: 500; }
-.product-card h3 { font-size: 23px; font-weight: 600; line-height: 1.2; margin-top: 4px; overflow-wrap: anywhere; }
-.product-card .spacer { flex: 1; min-height: 18px; }
-.product-card .btn { width: 100%; }
+.product-card .body { flex: 1; display: flex; flex-direction: column; padding: 14px; }
+.product-card .training { color: var(--accent); font-size: 12.5px; font-weight: 500; }
+.product-card h3 {
+  font-size: 16.5px; font-weight: 600; line-height: 1.3; margin-top: 2px; overflow-wrap: anywhere; text-wrap: wrap;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; /* the full name is in the details */
+}
+.product-card .price-row { margin-top: 6px; gap: 8px; }
+.product-card .price { font-size: 17px; }
+.product-card .mrp { font-size: 14px; }
+.product-card .spacer { flex: 1; min-height: 12px; }
+.product-card .btn { width: 100%; min-height: 38px; padding: 0 10px; font-size: 11px; letter-spacing: .1em; box-shadow: none; position: static; }
+.product-card .btn:hover { transform: none; }
+.product-card .btn::after { content: ""; position: absolute; inset: 0; } /* the whole card opens the product */
 .photo-tag { position: absolute; top: 12px; left: 12px; border-radius: 999px; background: var(--btn); color: var(--bg-3); font-size: 11px; font-weight: 500; padding: 5px 11px; }
 .price-row { margin-top: 10px; display: flex; align-items: baseline; gap: 10px; }
 .price { font-size: 20px; font-weight: 500; }
 .mrp { color: var(--text-2); }
 
+#product-modal .modal-dialog { max-width: 860px; }
 .product-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; padding: 26px; }
 #pm-name { overflow-wrap: anywhere; }
 .gallery-main { border-radius: 20px; overflow: hidden; background: var(--bg-2); }
-.gallery-main img { width: 100%; height: min(62svh, 620px); object-fit: contain; }
+.gallery-main img { width: 100%; height: min(52svh, 440px); object-fit: contain; }
 .gallery-thumbs { display: flex; gap: 10px; margin-top: 12px; }
 .gallery-thumbs button { width: 72px; height: 84px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; cursor: pointer; opacity: .7; background: var(--bg-2); }
 .gallery-thumbs button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--text); }
 .gallery-thumbs img { width: 100%; height: 100%; object-fit: cover; }
 .product-info { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .product-info .price-row { margin: 0; }
-.product-info .price { font-family: var(--serif); font-size: 34px; font-weight: 600; }
+.product-info .price { font-family: var(--serif); font-size: 28px; font-weight: 600; }
 .product-info .facts { width: 100%; margin: 0; }
 .product-desc { white-space: pre-line; overflow-wrap: anywhere; color: var(--text-2); }
 .product-info .btn { width: 100%; margin-top: 4px; }
@@ -588,6 +603,9 @@ table.records { width: 100%; min-width: 900px; border-collapse: collapse; font-s
 .photo-main { position: absolute; left: 8px; right: 8px; bottom: 8px; min-height: 34px; border: 0; border-radius: 999px; background: rgba(247,240,230,.94); font-size: 13px; cursor: pointer; }
 @media (max-width: 720px) {
   .store-hero .sparkles { display: none; }
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .product-card .body { padding: 11px; }
+  .product-card h3 { font-size: 15px; }
   .product-body { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 18px 14px 24px; }
   .gallery-main img { height: auto; max-height: 56svh; }
   .photo-picker li, .photo-add { width: calc(50% - 7px); }
