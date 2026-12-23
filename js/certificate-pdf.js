@@ -1,11 +1,10 @@
 /*
- * THE SYK ATELIER — internship certificate template (A4 portrait, print-ready).
+ * THE SYK ATELIER — internship certificate template (A4 landscape, print-ready).
  * Used by the admin panel to create the ONE original PDF that is stored in Supabase.
  * Requires: jsPDF (window.jspdf) and QRCode.js (window.QRCode).
  *
- * Fields follow the internship certificate requirements shared by the client:
- * student, father's name, course, semester, roll no., college, internship, organisation,
- * start and completion dates, hours, academic year, duties, signature, seal, QR verification.
+ * WORDING: the text follows the official "Certificate of Internship" format (NEP 2020
+ * Undergraduate Curriculum) line by line. Change the design freely, but not the wording.
  */
 (function () {
   "use strict";
@@ -15,12 +14,14 @@
   const CARAMEL = [138, 106, 74];  // #8A6A4A
   const CARAMEL_D = [94, 69, 48];  // #5E4530
   const CARAMEL_L = [192, 155, 116];
-  const RULE = [214, 199, 180];
   const TINT = [246, 239, 229];
   const PAPER = [255, 253, 249];
-  const W = 210;
-  const H = 297;
-  const M = 21; // content margin (mm)
+  const W = 297;
+  const H = 210;
+  const M = 28; // content margin (mm)
+
+  // Ms./Mr. decides the "S/o / D/o" wording of the official format.
+  const RELATION = { "Ms.": "D/o", "Mr.": "S/o" };
 
   function fmtDate(iso) {
     if (!iso) return "";
@@ -160,45 +161,55 @@
     diamond(doc, x, y, 1.4, CARAMEL);
   }
 
-  /** Paragraph with bold runs, justified to `width`. Returns the next baseline y. */
-  function richParagraph(doc, runs, x, y, width, size, lineH) {
+  /**
+   * Splits runs of plain and bold text into centred lines. A run with `keep` (dates, roll
+   * numbers) stays on one line, and punctuation never separates from the word before it.
+   */
+  function layoutRuns(doc, runs, width, size) {
     doc.setFontSize(size);
+    // Letter by letter: getTextWidth() applies kerning to longer strings, but doc.text() doesn't draw it.
+    const measure = (text, bold) => {
+      doc.setFont("times", bold ? "bold" : "normal");
+      return [...text].reduce((sum, ch) => sum + doc.getTextWidth(ch), 0);
+    };
     const words = [];
-    runs.forEach((r) => {
-      String(r.text).split(/(\s+)/).forEach((w) => {
-        if (w !== "") words.push({ text: w, bold: !!r.bold, space: /^\s+$/.test(w) });
+    let word = null;
+    runs.forEach(({ text, bold = false, keep = false }) => {
+      const parts = keep ? [String(text)] : String(text).split(/(\s+)/);
+      parts.filter(Boolean).forEach((part) => {
+        if (!keep && /^\s+$/.test(part)) {
+          word = null;
+          return;
+        }
+        if (!word) words.push((word = { parts: [], width: 0 }));
+        const w = measure(part, bold);
+        word.parts.push({ text: part, bold, width: w });
+        word.width += w;
       });
     });
-    const widthOf = (w) => {
-      doc.setFont("times", w.bold ? "bold" : "normal");
-      return doc.getTextWidth(w.space ? " " : w.text);
-    };
+
+    const space = measure(" ", false);
     const lines = [];
-    let line = [];
-    let lineW = 0;
+    let line = null;
     words.forEach((w) => {
-      const ww = widthOf(w);
-      if (!w.space && lineW + ww > width && line.length) {
-        while (line.length && line[line.length - 1].space) line.pop();
-        lines.push(line);
-        line = [];
-        lineW = 0;
-      }
-      if (w.space && !line.length) return;
-      line.push(w);
-      lineW += ww;
+      if (!line || line.width + space + w.width > width) lines.push((line = { words: [], width: -space }));
+      line.words.push(w);
+      line.width += space + w.width;
     });
-    if (line.length) lines.push(line);
-    lines.forEach((ln, i) => {
-      const last = i === lines.length - 1;
-      const natural = ln.reduce((s, w) => s + widthOf(w), 0);
-      const gaps = ln.filter((w) => w.space).length;
-      const extra = !last && gaps ? (width - natural) / gaps : 0;
-      let cx = last ? x + (width - natural) / 2 : x; // centre the closing line
-      ln.forEach((w) => {
-        doc.setFont("times", w.bold ? "bold" : "normal");
-        if (!w.space) doc.text(w.text, cx, y);
-        cx += widthOf(w) + (w.space ? extra : 0);
+    return { lines, space, size };
+  }
+
+  function drawLines(doc, { lines, space, size }, cx, y, lineH) {
+    doc.setFontSize(size);
+    lines.forEach((line) => {
+      let x = cx - line.width / 2;
+      line.words.forEach((w) => {
+        w.parts.forEach((p) => {
+          doc.setFont("times", p.bold ? "bold" : "normal");
+          doc.text(p.text, x, y);
+          x += p.width;
+        });
+        x += space;
       });
       y += lineH;
     });
@@ -207,16 +218,20 @@
 
   /* ---------- certificate ---------- */
   async function build(rec, verifyUrl) {
+    const relation = RELATION[rec.salutation];
+    if (!relation) {
+      throw new Error("This record has no Ms./Mr., which the certificate needs. Delete it and add the student again.");
+    }
     const cfg = window.SYK_CONFIG || {};
     const org = cfg.ORG_NAME || "The SYK Atelier";
     const place = cfg.ORG_PLACE || "India";
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
     const display = await registerFonts(doc);
     const font = (style) => doc.setFont(...display(style));
     doc.setProperties({
-      title: `Internship Certificate ${rec.certificate_id} – ${rec.student_name}`,
-      subject: "Internship Completion Certificate",
+      title: `Certificate of Internship ${rec.certificate_id} – ${rec.student_name}`,
+      subject: "Certificate of Internship",
       author: org,
       creator: `${org} Certificates`,
     });
@@ -237,265 +252,158 @@
     corner(doc, W - 11.5, H - 11.5, -1, -1);
 
     // Letterhead
-    emblem(doc, cx, 21.5, 7.4);
+    emblem(doc, cx, 20.5, 7);
     doc.setTextColor(...INK);
     font("semibold");
-    doc.setFontSize(19);
-    tracked(doc, org.toUpperCase(), cx, 38.5, 1.0, "center");
+    doc.setFontSize(17);
+    tracked(doc, org.toUpperCase(), cx, 35.5, 1.0, "center");
     doc.setFont("times", "normal");
     doc.setFontSize(8);
     doc.setTextColor(...CARAMEL);
-    tracked(doc, place.toUpperCase(), cx, 43.2, 1.6, "center");
-    let y = 43.2;
+    tracked(doc, place.toUpperCase(), cx, 40, 1.6, "center");
+    let y = 40;
     doc.setTextColor(...INK_2);
     [cfg.ORG_ADDRESS, cfg.ORG_CONTACT].filter(Boolean).forEach((l) => {
-      y += 4.2;
+      y += 3.8;
       doc.setFontSize(8);
       doc.text(String(l), cx, y, { align: "center" });
     });
-    y += 4.2;
-    ornamentRule(doc, cx, y, W / 2 - M, 6);
-
-    // Reference row
-    y += 7.5;
-    doc.setFont("times", "normal");
-    doc.setFontSize(7);
-    doc.setTextColor(...CARAMEL);
-    tracked(doc, "CERTIFICATE NO.", M, y, 0.5);
-    tracked(doc, "DATE OF ISSUE", W - M, y, 0.5, "right");
-    y += 5;
-    doc.setTextColor(...INK);
-    font("semibold");
-    doc.setFontSize(11);
-    doc.text(rec.certificate_id, M, y);
-    doc.text(fmtDate((rec.issued_at || new Date().toISOString()).slice(0, 10)), W - M, y, { align: "right" });
+    y += 4;
+    ornamentRule(doc, cx, y, 78, 6);
 
     // Title
-    y += 10;
-    doc.setFont("times", "normal");
-    doc.setFontSize(9.5);
-    doc.setTextColor(...CARAMEL);
-    tracked(doc, "INTERNSHIP COMPLETION", cx, y, 1.3, "center");
-    y += 10;
+    y += 15.5;
     doc.setTextColor(...INK);
     font("bold");
-    doc.setFontSize(29);
-    tracked(doc, "CERTIFICATE", cx, y, 1.3, "center");
+    doc.setFontSize(30);
+    tracked(doc, "Certificate of Internship", cx, y, 0.5, "center");
 
     // Recipient
-    y += 9;
+    y += 11;
     font("italic");
-    doc.setFontSize(12);
+    doc.setFontSize(13);
     doc.setTextColor(...INK_2);
     doc.text("This is to certify that", cx, y, { align: "center" });
-    y += 10.5;
-    font("italic");
-    let nameSize = 28;
+    y += 12;
+    const name = `${rec.salutation} ${rec.student_name}`;
+    let nameSize = 27;
     doc.setFontSize(nameSize);
-    while (nameSize > 16 && doc.getTextWidth(rec.student_name) > W - 2 * M - 20) doc.setFontSize(--nameSize);
+    while (nameSize > 12 && doc.getTextWidth(name) > W - 2 * M) doc.setFontSize(--nameSize);
     doc.setTextColor(...INK);
-    doc.text(rec.student_name, cx, y, { align: "center" });
+    doc.text(name, cx, y, { align: "center" });
     y += 4;
     doc.setDrawColor(...CARAMEL);
     doc.setLineWidth(0.35);
-    doc.line(cx - 58, y, cx + 58, y);
-    diamond(doc, cx - 60, y, 0.9, CARAMEL);
-    diamond(doc, cx + 60, y, 0.9, CARAMEL);
+    doc.line(cx - 62, y, cx + 62, y);
+    diamond(doc, cx - 64, y, 0.9, CARAMEL);
+    diamond(doc, cx + 64, y, 0.9, CARAMEL);
 
-    // Statement
-    y += 7.5;
-    doc.setTextColor(...INK);
-    y = richParagraph(
-      doc,
+    // Official wording, with the student's details in bold
+    y += 9;
+    const paragraphs = [
       [
-        { text: "son/daughter of " },
+        { text: `${relation} ` },
         { text: rec.father_name, bold: true },
         { text: ", a student of " },
-        { text: `${rec.course_name}, Semester ${rec.semester}`, bold: true },
-        { text: " (Roll No. " },
-        { text: rec.roll_number, bold: true },
-        { text: "), " },
+        { text: rec.course_name, bold: true },
+        { text: " Course, Semester " },
+        { text: rec.semester, bold: true, keep: true },
+        { text: " Roll No. " },
+        { text: rec.roll_number, bold: true, keep: true },
+        { text: " at " },
         { text: rec.college_name, bold: true },
-        { text: ", has successfully completed the internship " },
-        { text: `“${rec.training_name}”`, bold: true },
-        { text: ` at ${org}, ${place}, from ` },
-        { text: fmtDate(rec.start_date), bold: true },
-        { text: " to " },
-        { text: fmtDate(rec.end_date), bold: true },
-        { text: ", for a total duration of " },
-        { text: `${rec.hours} hours`, bold: true },
-        { text: " during the academic year " },
-        { text: rec.academic_year, bold: true },
-        { text: "." },
+        { text: " has successfully completed the compulsory internship of minimum 120 hours during the academic year " },
+        { text: rec.academic_year, bold: true, keep: true },
+        { text: ", in partial fulfillment of the requirements of the NEP 2020 Undergraduate Curriculum." },
       ],
-      M + 4,
-      y,
-      W - 2 * M - 8,
-      10.6,
-      5.15,
-    );
-
-    // Particulars table
-    y += 1.5;
-    const rows = [
-      ["Name of the Student", rec.student_name],
-      ["Father's Name", rec.father_name],
-      ["Course", rec.course_name],
-      ["Semester", rec.semester],
-      ["Roll Number", rec.roll_number],
-      ["College / Institution", rec.college_name],
-      ["Internship / Training", rec.training_name],
-      ["Internship Organisation", `${org}, ${place}`],
-      ["Internship Period", `${fmtDate(rec.start_date)} to ${fmtDate(rec.end_date)}`],
-      ["Total Duration", `${rec.hours} hours`],
-      ["Academic Year", rec.academic_year],
+      [
+        { text: "The internship was carried out at " },
+        { text: `${org}, ${place}`, bold: true },
+        { text: " from " },
+        { text: fmtDate(rec.start_date), bold: true, keep: true },
+        { text: " to " },
+        { text: fmtDate(rec.end_date), bold: true, keep: true },
+        { text: ". During the internship period, the student was assigned duties and responsibilities relevant to the objectives of the internship and demonstrated sincerity, discipline, and satisfactory performance." },
+      ],
     ];
-    const tableW = W - 2 * M;
-    const labelW = 56;
-    const pad = 3;
-    doc.setFontSize(9.8);
-    const heights = rows.map(([, v]) => {
-      doc.setFont("times", "normal");
-      return Math.max(5.6, doc.splitTextToSize(String(v ?? ""), tableW - labelW - 2 * pad).length * 4.2 + 1.6);
-    });
-    const tableH = heights.reduce((a, b) => a + b, 0);
-    doc.setFillColor(...TINT);
-    doc.roundedRect(M, y, labelW, tableH, 2, 2, "F");
-    doc.rect(M + labelW - 2, y, 2, tableH, "F");
-    let ry = y;
-    rows.forEach(([label, value], i) => {
-      const h = heights[i];
-      if (i > 0) {
-        doc.setDrawColor(...RULE);
-        doc.setLineWidth(0.2);
-        doc.line(M, ry, M + tableW, ry);
-      }
-      doc.setTextColor(...INK);
-      doc.setFont("times", "bold");
-      doc.setFontSize(9.6);
-      doc.text(label, M + pad, ry + 3.95);
-      doc.setFont("times", "normal");
-      doc.setFontSize(9.8);
-      doc.text(doc.splitTextToSize(String(value ?? ""), tableW - labelW - 2 * pad), M + labelW + pad, ry + 3.95);
-      ry += h;
-    });
-    doc.setDrawColor(...CARAMEL);
-    doc.setLineWidth(0.3);
-    doc.roundedRect(M, y, tableW, tableH, 2, 2, "S");
-    doc.setDrawColor(...RULE);
-    doc.line(M + labelW, y, M + labelW, y + tableH);
-    y += tableH;
-
-    // Duties
-    y += 6;
-    doc.setFont("times", "normal");
-    doc.setFontSize(7.5);
-    doc.setTextColor(...CARAMEL);
-    tracked(doc, "DUTIES AND RESPONSIBILITIES DURING THE INTERNSHIP", M, y, 0.45);
-    y += 2.4;
-    let dutySize = 9.8;
-    doc.setFontSize(dutySize);
-    let duties = doc.splitTextToSize(String(rec.duties || ""), tableW - 2 * pad - 1);
-    while (duties.length > 4 && dutySize > 8.2) {
-      dutySize -= 0.4;
-      doc.setFontSize(dutySize);
-      duties = doc.splitTextToSize(String(rec.duties || ""), tableW - 2 * pad - 1);
-    }
-    duties = duties.slice(0, 6);
-    const lineH = dutySize * 0.43;
-    const dutiesH = Math.max(12, duties.length * lineH + 4.6);
-    doc.setFillColor(251, 247, 241);
-    doc.setDrawColor(...RULE);
-    doc.setLineWidth(0.25);
-    doc.roundedRect(M, y, tableW, dutiesH, 2, 2, "FD");
+    // Long names and colleges: reduce the text size until the wording clears the QR and signature row.
+    const bodyBottom = 154;
+    const gap = 3;
+    let size = 14;
+    let blocks;
+    let lineH;
+    do {
+      size -= 0.5;
+      lineH = size * 0.54;
+      blocks = paragraphs.map((runs) => layoutRuns(doc, runs, W - 2 * M, size));
+    } while (size > 9 && y + blocks.reduce((n, b) => n + b.lines.length, 0) * lineH + gap - lineH > bodyBottom);
     doc.setTextColor(...INK);
-    doc.text(duties, M + pad + 0.5, y + 4.9, { lineHeightFactor: 1.25 });
-    y += dutiesH;
+    blocks.forEach((block) => {
+      y = drawLines(doc, block, cx, y, lineH) + gap;
+    });
 
-    // Bottom: QR | seal | signature (anchored)
-    if (266 - 21 - y > 16) {
-      font("italic");
-      doc.setFontSize(11);
-      doc.setTextColor(...INK_2);
-      doc.text("We wish the student every success in future endeavours.", cx, y + 11, { align: "center" });
-    }
-
-    const baseY = Math.max(266, y + 22);
-    const qr = 25;
+    // Bottom row: QR | seal | signing authority
+    const qr = 27;
     const qx = M;
-    const qy = baseY - 21;
+    const qy = 160;
     doc.setFillColor(...TINT);
     doc.setDrawColor(...CARAMEL);
     doc.setLineWidth(0.3);
     doc.roundedRect(qx - 2, qy - 2, qr + 4, qr + 4, 2, 2, "FD");
     doc.addImage(qrDataUrl(verifyUrl), "PNG", qx, qy, qr, qr);
-    const tx = qx + qr + 5;
-    doc.setFont("times", "normal");
-    doc.setFontSize(7);
-    doc.setTextColor(...CARAMEL);
-    tracked(doc, "SCAN TO VERIFY", tx, qy + 4, 0.45);
-    doc.setFontSize(8);
-    doc.setTextColor(...INK_2);
-    doc.text(["Scan this QR code to view", "the original certificate online."], tx, qy + 9.5);
-    const bare = verifyUrl.replace(/^https?:\/\//, "");
-    const cut = bare.indexOf("/");
-    doc.setTextColor(...INK);
-    doc.text(cut > 0 ? [bare.slice(0, cut), bare.slice(cut)] : [bare], tx, qy + 19);
-
-    // Seal
-    const sx = 129;
-    const sy = baseY - 10;
-    const sealImg = await fileDataUrl(cfg.SEAL_IMAGE);
-    if (sealImg) {
-      doc.addImage(sealImg, "PNG", sx - 13, sy - 13, 26, 26);
-    } else {
-      doc.setDrawColor(...CARAMEL);
-      doc.setLineWidth(0.45);
-      doc.circle(sx, sy, 12);
-      doc.setLineWidth(0.2);
-      doc.setLineDashPattern([0.8, 0.8], 0);
-      doc.circle(sx, sy, 10.2);
-      doc.setLineDashPattern([], 0);
-      doc.setFont("times", "normal");
-      doc.setFontSize(6.5);
-      doc.setTextColor(...CARAMEL);
-      tracked(doc, "OFFICIAL", sx, sy - 1.2, 0.45, "center");
-      tracked(doc, "SEAL", sx, sy + 3, 0.8, "center");
-    }
-
-    // Signature
-    const sigR = W - M;
-    const sigW = 52;
-    const sigImg = await fileDataUrl(cfg.SIGNATURE_IMAGE);
-    if (sigImg) doc.addImage(sigImg, "PNG", sigR - sigW + 6, baseY - 16, sigW - 12, 14);
-    doc.setDrawColor(...INK);
-    doc.setLineWidth(0.3);
-    doc.line(sigR - sigW, baseY, sigR, baseY);
+    const tx = qx + qr + 6;
     doc.setTextColor(...INK);
     font("semibold");
-    doc.setFontSize(10.5);
-    doc.text("Authorized Signatory", sigR - sigW / 2, baseY + 5, { align: "center" });
+    doc.setFontSize(11);
+    doc.text(["Scan QR Code", "for verification link"], tx, qy + 7);
     doc.setFont("times", "normal");
     doc.setFontSize(9);
     doc.setTextColor(...INK_2);
-    let sy2 = baseY + 9.6;
-    const orgLine = `${org}, ${place}`;
-    [rec.signatory_name, rec.signatory_designation, orgLine]
-      .filter(Boolean)
-      .filter((v, i, a) => a.indexOf(v) === i)
-      .filter((v) => v === orgLine || !orgLine.toLowerCase().startsWith(String(v).toLowerCase()))
-      .forEach((l) => {
-        doc.splitTextToSize(String(l), sigW + 8).forEach((t) => {
-          doc.text(t, sigR - sigW / 2, sy2, { align: "center" });
-          sy2 += 4;
-        });
-      });
+    doc.text("Certificate No.", tx, qy + 20);
+    doc.setFont("times", "bold");
+    doc.setFontSize(10.5);
+    doc.setTextColor(...INK);
+    doc.text(rec.certificate_id, tx, qy + 24.6);
 
-    // Footer
-    ornamentRule(doc, cx, 281.2, W / 2 - 40, 4);
-    doc.setFontSize(7.2);
+    // Seal
+    const sy = qy + qr / 2;
+    const sealImg = await fileDataUrl(cfg.SEAL_IMAGE);
+    if (sealImg) {
+      doc.addImage(sealImg, "PNG", cx - 14, sy - 14, 28, 28);
+    } else {
+      doc.setDrawColor(...CARAMEL_L);
+      doc.setLineWidth(0.4);
+      doc.circle(cx, sy, 13);
+      doc.setLineWidth(0.2);
+      doc.setLineDashPattern([0.8, 0.8], 0);
+      doc.circle(cx, sy, 11.2);
+      doc.setLineDashPattern([], 0);
+      doc.setFont("times", "normal");
+      doc.setFontSize(7.5);
+      doc.setTextColor(...CARAMEL_L);
+      tracked(doc, "SEAL", cx, sy + 1, 0.8, "center");
+    }
+
+    // Signing authority
+    const sigW = 66;
+    const sigX = W - M - sigW / 2;
+    const lineY = qy + 12;
+    const sigImg = await fileDataUrl(cfg.SIGNATURE_IMAGE);
+    if (sigImg) doc.addImage(sigImg, "PNG", sigX - 21, lineY - 15, 42, 14);
+    doc.setDrawColor(...INK);
+    doc.setLineWidth(0.3);
+    doc.line(sigX - sigW / 2, lineY, sigX + sigW / 2, lineY);
+    doc.setTextColor(...INK);
+    font("semibold");
+    doc.setFontSize(11);
+    doc.text("(SIGNING AUTHORITY)", sigX, lineY + 5, { align: "center" });
+    doc.setFontSize(10);
+    doc.text("Signature with Seal", sigX, lineY + 9.6, { align: "center" });
+    doc.setFont("times", "normal");
+    doc.setFontSize(9);
     doc.setTextColor(...INK_2);
-    doc.text(`Certificate No. ${rec.certificate_id}   ·   Verify online at ${bare}`, cx, 285.4, { align: "center" });
+    const signatory = [rec.signatory_name, rec.signatory_designation].filter(Boolean).join(", ");
+    doc.text(doc.splitTextToSize(signatory, sigW + 6).slice(0, 3), sigX, lineY + 14, { align: "center" });
 
     return doc.output("blob");
   }

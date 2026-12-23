@@ -109,24 +109,24 @@
           <div class="form-card is-lead">
             <div class="form-card-head"><span class="num">1</span><div><h2><span class="k">Step 1:</span> Student details</h2><p>As they should appear on the certificate.</p></div></div>
             <div class="form-grid">
+              <div class="field"><label for="f-salutation">Ms. / Mr.</label><select class="select" id="f-salutation" name="salutation" required><option value="">Select</option><option value="Ms.">Ms. (D/o)</option><option value="Mr.">Mr. (S/o)</option></select><span class="hint">Also sets D/o or S/o before the father's name.</span></div>
               <div class="field"><label for="f-student_name">Student full name</label><input class="input" id="f-student_name" name="student_name" required maxlength="120" autocomplete="off" /></div>
               <div class="field"><label for="f-father_name">Father's name</label><input class="input" id="f-father_name" name="father_name" required maxlength="120" autocomplete="off" /></div>
               <div class="field"><label for="f-course_name">Course name</label><input class="input" id="f-course_name" name="course_name" required maxlength="120" placeholder="e.g. B.A. / B.Com. / B.Sc." /></div>
               <div class="field"><label for="f-semester">Semester</label><input class="input" id="f-semester" name="semester" required maxlength="20" placeholder="e.g. IV" /></div>
               <div class="field"><label for="f-roll_number">Roll number</label><input class="input" id="f-roll_number" name="roll_number" required maxlength="40" /></div>
-              <div class="field"><label for="f-college_name">College name</label><input class="input" id="f-college_name" name="college_name" required maxlength="160" /></div>
+              <div class="field full"><label for="f-college_name">College name</label><input class="input" id="f-college_name" name="college_name" required maxlength="160" /></div>
             </div>
           </div>
 
           <div class="form-card">
             <div class="form-card-head"><span class="num">2</span><div><h2><span class="k">Step 2:</span> Internship details</h2><p>Minimum duration is 120 hours.</p></div></div>
             <div class="form-grid">
-              <div class="field full"><label for="f-training_name">Internship / Training name</label><input class="input" id="f-training_name" name="training_name" required maxlength="120" placeholder="e.g. Crochet Product Design Internship" /></div>
+              <div class="field full"><label for="f-training_name">Internship / Training name</label><input class="input" id="f-training_name" name="training_name" required maxlength="120" placeholder="e.g. Crochet Product Design Internship" /><span class="hint">Shown on the website only. The official certificate format has no place for it.</span></div>
               <div class="field"><label for="f-start_date">Internship start date</label><input class="input" id="f-start_date" name="start_date" type="date" required /></div>
               <div class="field"><label for="f-end_date">Internship completion date</label><input class="input" id="f-end_date" name="end_date" type="date" required /></div>
-              <div class="field"><label for="f-hours">Internship hours</label><input class="input" id="f-hours" name="hours" type="number" min="120" max="2000" step="1" required /><span class="hint">Minimum 120 hours.</span></div>
+              <div class="field"><label for="f-hours">Internship hours</label><input class="input" id="f-hours" name="hours" type="number" min="120" max="2000" step="1" required /><span class="hint">Shown on the website. The certificate always says "minimum 120 hours".</span></div>
               <div class="field"><label for="f-academic_year">Academic year</label><input class="input" id="f-academic_year" name="academic_year" required pattern="\d{4}-\d{2}" placeholder="e.g. 2026-27" maxlength="7" /><span class="hint">Format: 2026-27</span></div>
-              <div class="field full"><label for="f-duties">Internship duties / responsibilities</label><textarea class="textarea" id="f-duties" name="duties" required maxlength="600"></textarea><span class="hint"><span id="duties-count">0</span>/600 characters. Printed on the certificate.</span></div>
             </div>
           </div>
 
