@@ -66,7 +66,6 @@
     currentBlob = null;
     document.getElementById("modal-id").textContent = `Certificate ${r.certificate_id}`;
     document.getElementById("modal-name").textContent = r.student_name;
-    document.getElementById("modal-verify").href = `/certificate/${encodeURIComponent(r.certificate_id)}`;
     document.getElementById("modal-facts").innerHTML = [
       ["Internship", r.training_name],
       ["Period", `${formatDate(r.start_date)} – ${formatDate(r.end_date)}`],
@@ -75,6 +74,8 @@
       ["Issued by", "The SYK Atelier, India"],
     ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
 
+    const download = document.getElementById("modal-download");
+    download.disabled = true; // until the PDF has arrived
     const frame = document.getElementById("modal-pdf");
     frame.innerHTML = '<p class="loading">Opening certificate…</p>';
     modal.hidden = false;
@@ -83,12 +84,15 @@
     releaseFocus = trapFocus(dialog, close);
 
     try {
-      currentBlob = await api.getSavedPdf(r);
+      const blob = await api.getSavedPdf(r);
       if (current !== r) return;
+      currentBlob = blob;
+      download.disabled = false;
       await renderPdf(currentBlob, frame);
       if (r.sample) frame.insertAdjacentHTML("afterbegin", '<span class="sample-tag">Sample preview</span>');
     } catch (err) {
       console.error(err);
+      if (current !== r) return;
       frame.innerHTML = '<p class="loading">The certificate could not be opened. Please try again.</p>';
     }
   }
