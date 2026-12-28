@@ -190,17 +190,13 @@
   }
 
   /* ---------------- Header, menu and footer ---------------- */
-  const WORDMARK = `
-    <img src="/assets/images/logo-small.png" alt="" width="76" height="76" />
-    <span class="text"><span class="name">The SYK Atelier</span><span class="place">India</span></span>`;
-
   function headerHTML() {
     const store = shopLink(CFG.STORE_URL, "Shop Now");
     const cart = shopLink(CFG.CART_URL, "Cart");
     return `
       <div class="container wide bar">
         <a class="wordmark" href="/" aria-label="The SYK Atelier, India — home">
-          ${WORDMARK}
+          <span class="name">The SYK Atelier</span><span class="place">India</span>
         </a>
         <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu">
           <span class="lines"><span></span><span></span></span>
@@ -209,7 +205,7 @@
       </div>
       <div class="menu-panel" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu">
         <div class="container wide bar">
-          <a class="wordmark" href="/">${WORDMARK}</a>
+          <a class="wordmark" href="/"><span class="name">The SYK Atelier</span><span class="place">India</span></a>
           <button class="menu-close" type="button" aria-label="Close menu"></button>
           <span></span>
         </div>
@@ -292,10 +288,7 @@
   }
 
 
-  /* ---------------- Logo, status emblem and sparkles ---------------- */
-  const LOGO = '<img class="logo" src="/assets/images/logo.png" alt="The SYK Atelier logo" width="480" height="480" />';
-
-  /** Tick ("valid") or cross ("invalid") badge. */
+  /* ---------------- Emblem + sparkles (decorative) ---------------- */
   let emblemSeq = 0;
   function emblemSVG(kind) {
     const id = `em${++emblemSeq}`;
@@ -307,9 +300,19 @@
       }
       return pts.join(" ");
     };
-    const center = kind === "valid"
-      ? `<path d="M44 67l11 11 22-24" fill="none" stroke="url(#${id}g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`
-      : `<path d="M47 53l26 26M73 53L47 79" fill="none" stroke="#c97a68" stroke-width="7" stroke-linecap="round"/>`;
+    let center;
+    if (kind === "valid") {
+      center = `<path d="M44 67l11 11 22-24" fill="none" stroke="url(#${id}g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+    } else if (kind === "invalid") {
+      center = `<path d="M47 53l26 26M73 53L47 79" fill="none" stroke="#c97a68" stroke-width="7" stroke-linecap="round"/>`;
+    } else {
+      // crochet flower: eight petals around a ring
+      let petals = "";
+      for (let i = 0; i < 8; i++) {
+        petals += `<ellipse cx="60" cy="49" rx="6.2" ry="12" transform="rotate(${i * 45} 60 66)" fill="url(#${id}g)" opacity="${i % 2 ? 0.75 : 1}"/>`;
+      }
+      center = `${petals}<circle cx="60" cy="66" r="7.5" fill="#2a2420" stroke="url(#${id}g)" stroke-width="2.5"/><circle cx="60" cy="66" r="2.4" fill="url(#${id}g)"/>`;
+    }
     return `
       <svg viewBox="0 0 120 132" aria-hidden="true">
         <defs>
@@ -346,7 +349,7 @@
   function initDecor() {
     document.querySelectorAll("[data-emblem]").forEach((el) => {
       el.classList.add("emblem");
-      el.innerHTML = LOGO;
+      el.innerHTML = emblemSVG(el.dataset.emblem);
     });
     document.querySelectorAll("[data-sparkles]").forEach((el) => el.insertAdjacentHTML("afterbegin", sparklesHTML()));
   }
@@ -357,7 +360,7 @@
   }
 
   window.SYK = {
-    LOGO, emblemSVG, initDecor, initials,
+    emblemSVG, initDecor, initials,
     shopLink,
     CFG, isConfigured, db, api, BUCKET, siteUrl, verifyUrl, formatDate, esc,
     renderPdf, downloadBlob, loadPdfTools, trapFocus, SAMPLES,
