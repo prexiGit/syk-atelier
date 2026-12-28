@@ -69,16 +69,22 @@ This needs [`supabase/products.sql`](supabase/products.sql) to be run once in th
 | Setting | Value |
 | --- | --- |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Supabase → Project Settings → API |
-| `SITE_URL` | The live address, e.g. `https://your-site.netlify.app`. **Printed in every QR code**, so set it before issuing real certificates |
+| `SITE_URL` | `https://thesykatelier.com`. **Printed in every QR code**, so the domain must stay active |
 | `STORE_URL`, `CART_URL` | Store page (`/store.html`) and cart link. While one is empty, its button is shown but goes nowhere |
 | `ORG_ADDRESS`, `ORG_CONTACT` | Optional lines under the letterhead on certificates |
-| `SIGNATURE_IMAGE`, `SEAL_IMAGE` | Optional transparent PNGs, e.g. `/assets/images/signature.png`. Without them the certificate shows a signature line and a "SEAL" circle for a physical stamp |
+| `SIGNATURE_IMAGE` | Transparent PNG of the stamp and signature, printed on every new certificate. The signatory name and designation are fixed in `admin/index.html` so they always match the signature |
 
-### 3. Hero photo
+### 3. Logo
+The logo is used from two transparent, square PNGs. To change it, replace both files under the same
+names: `assets/images/logo.png` (480 px: certificates, large logo on pages) and
+`assets/images/logo-small.png` (192 px: header, admin, browser tab). Issued certificates keep the logo
+they were made with.
+
+### 4. Hero photo
 Replace `assets/images/hero.jpg` with the client's original photo (landscape, at least 2000 px
 wide, model on the right). The current file is cropped from the design reference.
 
-### 4. Netlify
+### 5. Netlify
 Drag this folder into Netlify (or connect the GitHub repo, publish directory `.`, no build
 command). `netlify.toml` already rewrites `/certificate/*` to the verification page and sets
 security headers. Then add the Netlify address to Supabase → Authentication → URL Configuration.
@@ -110,7 +116,7 @@ The site does not claim any University affiliation.
 ```
 index.html, store.html, internships.html, certificate.html, admin/index.html
 css/styles.css              design system (palette, type, components)
-js/config.js                settings (keys, URLs, signature/seal)
+js/config.js                settings (keys, URLs, signature/stamp)
 js/common.js                header/menu, data access, PDF viewer, sample data
 js/internships.js, js/verify.js, js/store.js
 js/admin.js, js/admin-products.js

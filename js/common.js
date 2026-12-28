@@ -54,7 +54,7 @@
       course_name: "B.Sc. (Home Science)", semester: "VI", roll_number: "2023/HS/1148",
       college_name: "Government College for Women, Jaipur", training_name: "Crochet Product Design Internship",
       start_date: "2026-08-03", end_date: "2026-10-31", hours: 160, academic_year: "2026-27",
-      signatory_name: "Founder & Creative Director", signatory_designation: "The SYK Atelier",
+      signatory_name: "Srishti Kumawat", signatory_designation: "Founder",
       status: "published", issued_at: "2026-11-12T10:00:00Z",
     },
     {
@@ -62,7 +62,7 @@
       course_name: "B.A.", semester: "IV", roll_number: "BA-24-0632",
       college_name: "Maharani College, Jaipur", training_name: "Handmade Textile & Crochet Internship",
       start_date: "2026-07-01", end_date: "2026-09-15", hours: 128, academic_year: "2026-27",
-      signatory_name: "Founder & Creative Director", signatory_designation: "The SYK Atelier",
+      signatory_name: "Srishti Kumawat", signatory_designation: "Founder",
       status: "published", issued_at: "2026-09-20T10:00:00Z",
     },
     {
@@ -70,7 +70,7 @@
       course_name: "B.Des. (Fashion Design)", semester: "V", roll_number: "FD-22-017",
       college_name: "Jaipur School of Design", training_name: "Crochet Fashion Studio Internship",
       start_date: "2026-05-04", end_date: "2026-07-10", hours: 136, academic_year: "2025-26",
-      signatory_name: "Founder & Creative Director", signatory_designation: "The SYK Atelier",
+      signatory_name: "Srishti Kumawat", signatory_designation: "Founder",
       status: "published", issued_at: "2026-07-18T10:00:00Z",
     },
   ];
@@ -190,13 +190,17 @@
   }
 
   /* ---------------- Header, menu and footer ---------------- */
+  const WORDMARK = `
+    <img src="/assets/images/logo-small.png" alt="" width="76" height="76" />
+    <span class="text"><span class="name">The SYK Atelier</span><span class="place">India</span></span>`;
+
   function headerHTML() {
     const store = shopLink(CFG.STORE_URL, "Shop Now");
     const cart = shopLink(CFG.CART_URL, "Cart");
     return `
       <div class="container wide bar">
         <a class="wordmark" href="/" aria-label="The SYK Atelier, India — home">
-          <span class="name">The SYK Atelier</span><span class="place">India</span>
+          ${WORDMARK}
         </a>
         <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu">
           <span class="lines"><span></span><span></span></span>
@@ -205,7 +209,7 @@
       </div>
       <div class="menu-panel" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu">
         <div class="container wide bar">
-          <a class="wordmark" href="/"><span class="name">The SYK Atelier</span><span class="place">India</span></a>
+          <a class="wordmark" href="/">${WORDMARK}</a>
           <button class="menu-close" type="button" aria-label="Close menu"></button>
           <span></span>
         </div>
@@ -288,7 +292,10 @@
   }
 
 
-  /* ---------------- Emblem + sparkles (decorative) ---------------- */
+  /* ---------------- Logo, status emblem and sparkles ---------------- */
+  const LOGO = '<img class="logo" src="/assets/images/logo.png" alt="The SYK Atelier logo" width="480" height="480" />';
+
+  /** Tick ("valid") or cross ("invalid") badge. */
   let emblemSeq = 0;
   function emblemSVG(kind) {
     const id = `em${++emblemSeq}`;
@@ -300,19 +307,9 @@
       }
       return pts.join(" ");
     };
-    let center;
-    if (kind === "valid") {
-      center = `<path d="M44 67l11 11 22-24" fill="none" stroke="url(#${id}g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
-    } else if (kind === "invalid") {
-      center = `<path d="M47 53l26 26M73 53L47 79" fill="none" stroke="#c97a68" stroke-width="7" stroke-linecap="round"/>`;
-    } else {
-      // crochet flower: eight petals around a ring
-      let petals = "";
-      for (let i = 0; i < 8; i++) {
-        petals += `<ellipse cx="60" cy="49" rx="6.2" ry="12" transform="rotate(${i * 45} 60 66)" fill="url(#${id}g)" opacity="${i % 2 ? 0.75 : 1}"/>`;
-      }
-      center = `${petals}<circle cx="60" cy="66" r="7.5" fill="#2a2420" stroke="url(#${id}g)" stroke-width="2.5"/><circle cx="60" cy="66" r="2.4" fill="url(#${id}g)"/>`;
-    }
+    const center = kind === "valid"
+      ? `<path d="M44 67l11 11 22-24" fill="none" stroke="url(#${id}g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`
+      : `<path d="M47 53l26 26M73 53L47 79" fill="none" stroke="#c97a68" stroke-width="7" stroke-linecap="round"/>`;
     return `
       <svg viewBox="0 0 120 132" aria-hidden="true">
         <defs>
@@ -349,7 +346,7 @@
   function initDecor() {
     document.querySelectorAll("[data-emblem]").forEach((el) => {
       el.classList.add("emblem");
-      el.innerHTML = emblemSVG(el.dataset.emblem);
+      el.innerHTML = LOGO;
     });
     document.querySelectorAll("[data-sparkles]").forEach((el) => el.insertAdjacentHTML("afterbegin", sparklesHTML()));
   }
@@ -360,7 +357,7 @@
   }
 
   window.SYK = {
-    emblemSVG, initDecor, initials,
+    LOGO, emblemSVG, initDecor, initials,
     shopLink,
     CFG, isConfigured, db, api, BUCKET, siteUrl, verifyUrl, formatDate, esc,
     renderPdf, downloadBlob, loadPdfTools, trapFocus, SAMPLES,

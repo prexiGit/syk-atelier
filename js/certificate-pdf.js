@@ -63,6 +63,17 @@
     }
   }
 
+  /**
+   * Logo or signature for the certificate. An issued certificate is permanent, so a picture
+   * that fails to load stops the certificate instead of being left out silently.
+   */
+  async function requiredImage(src) {
+    if (!src) return null;
+    const data = await fileDataUrl(src);
+    if (!data) throw new Error(`Could not load ${src}. Check the internet connection and try again.`);
+    return data;
+  }
+
   // Playfair Display (self-hosted TTF). Falls back to Times if a file can't be loaded.
   const FONT_FILES = {
     normal: "/fonts/ttf/playfair-display-latin-400-normal.ttf",
@@ -117,37 +128,13 @@
     diamond(doc, cx + gap - 0.2, y, 0.55, CARAMEL_L);
   }
 
-  function hexPoints(cx, cy, r) {
-    const pts = [];
-    for (let i = 0; i < 6; i++) {
-      const a = (Math.PI / 3) * i - Math.PI / 2;
-      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
-    }
-    return pts;
-  }
-  function polygon(doc, pts, style) {
-    const [x0, y0] = pts[0];
-    const rel = pts.slice(1).map(([x, y], i) => [x - pts[i][0], y - pts[i][1]]);
-    doc.lines(rel, x0, y0, [1, 1], style, true);
-  }
-
-  /** Hexagonal emblem with a crochet flower — matches the website emblem. */
-  function emblem(doc, cx, cy, r) {
-    doc.setFillColor(...CARAMEL);
-    polygon(doc, hexPoints(cx, cy, r), "F");
-    doc.setDrawColor(...CARAMEL_L);
-    doc.setLineWidth(0.25);
-    polygon(doc, hexPoints(cx, cy, r * 0.89), "S");
-    doc.setFillColor(...INK);
-    polygon(doc, hexPoints(cx, cy, r * 0.76), "F");
-    doc.setFillColor(...CARAMEL_L);
-    for (let i = 0; i < 8; i++) {
-      const a = (Math.PI / 4) * i;
-      doc.circle(cx + Math.cos(a) * r * 0.4, cy + Math.sin(a) * r * 0.4, r * 0.15, "F");
-    }
-    doc.setDrawColor(...CARAMEL_L);
-    doc.setLineWidth(0.35);
-    doc.circle(cx, cy, r * 0.16, "S");
+  /** Draws an image centred on (x, y), as large as fits maxW × maxH, never stretched. */
+  function placeImage(doc, img, x, y, maxW, maxH) {
+    const { width, height } = doc.getImageProperties(img);
+    const scale = Math.min(maxW / width, maxH / height);
+    const w = width * scale;
+    const h = height * scale;
+    doc.addImage(img, "PNG", x - w / 2, y - h / 2, w, h, undefined, "FAST");
   }
 
   function corner(doc, x, y, sx, sy) {
@@ -252,27 +239,27 @@
     corner(doc, W - 11.5, H - 11.5, -1, -1);
 
     // Letterhead
-    emblem(doc, cx, 20.5, 7);
+    placeImage(doc, await requiredImage("/assets/images/logo.png"), cx, 23.2, 24, 24);
     doc.setTextColor(...INK);
     font("semibold");
     doc.setFontSize(17);
-    tracked(doc, org.toUpperCase(), cx, 35.5, 1.0, "center");
+    tracked(doc, org.toUpperCase(), cx, 42, 1.0, "center");
     doc.setFont("times", "normal");
     doc.setFontSize(8);
     doc.setTextColor(...CARAMEL);
-    tracked(doc, place.toUpperCase(), cx, 40, 1.6, "center");
-    let y = 40;
+    tracked(doc, place.toUpperCase(), cx, 46, 1.6, "center");
+    let y = 46;
     doc.setTextColor(...INK_2);
     [cfg.ORG_ADDRESS, cfg.ORG_CONTACT].filter(Boolean).forEach((l) => {
       y += 3.8;
       doc.setFontSize(8);
       doc.text(String(l), cx, y, { align: "center" });
     });
-    y += 4;
+    y += 3.4;
     ornamentRule(doc, cx, y, 78, 6);
 
     // Title
-    y += 15.5;
+    y += 15;
     doc.setTextColor(...INK);
     font("bold");
     doc.setFontSize(30);
@@ -342,7 +329,7 @@
       y = drawLines(doc, block, cx, y, lineH) + gap;
     });
 
-    // Bottom row: QR | seal | signing authority
+    // Bottom row: QR | signing authority
     const qr = 27;
     const qx = M;
     const qy = 160;
@@ -365,31 +352,12 @@
     doc.setTextColor(...INK);
     doc.text(rec.certificate_id, tx, qy + 24.6);
 
-    // Seal
-    const sy = qy + qr / 2;
-    const sealImg = await fileDataUrl(cfg.SEAL_IMAGE);
-    if (sealImg) {
-      doc.addImage(sealImg, "PNG", cx - 14, sy - 14, 28, 28);
-    } else {
-      doc.setDrawColor(...CARAMEL_L);
-      doc.setLineWidth(0.4);
-      doc.circle(cx, sy, 13);
-      doc.setLineWidth(0.2);
-      doc.setLineDashPattern([0.8, 0.8], 0);
-      doc.circle(cx, sy, 11.2);
-      doc.setLineDashPattern([], 0);
-      doc.setFont("times", "normal");
-      doc.setFontSize(7.5);
-      doc.setTextColor(...CARAMEL_L);
-      tracked(doc, "SEAL", cx, sy + 1, 0.8, "center");
-    }
-
-    // Signing authority
+    // Signing authority: stamp and signature together, above the line
     const sigW = 66;
     const sigX = W - M - sigW / 2;
-    const lineY = qy + 12;
-    const sigImg = await fileDataUrl(cfg.SIGNATURE_IMAGE);
-    if (sigImg) doc.addImage(sigImg, "PNG", sigX - 21, lineY - 15, 42, 14);
+    const lineY = qy + 17;
+    const sigImg = await requiredImage(cfg.SIGNATURE_IMAGE);
+    if (sigImg) placeImage(doc, sigImg, sigX, lineY - 9.8, 56, 18.4);
     doc.setDrawColor(...INK);
     doc.setLineWidth(0.3);
     doc.line(sigX - sigW / 2, lineY, sigX + sigW / 2, lineY);
