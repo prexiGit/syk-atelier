@@ -117,6 +117,15 @@
     diamond(doc, cx + gap - 0.2, y, 0.55, CARAMEL_L);
   }
 
+  /** Draws an image centred on (x, y), as large as fits maxW × maxH, never stretched. */
+  function placeImage(doc, img, x, y, maxW, maxH) {
+    const { width, height } = doc.getImageProperties(img);
+    const scale = Math.min(maxW / width, maxH / height);
+    const w = width * scale;
+    const h = height * scale;
+    doc.addImage(img, "PNG", x - w / 2, y - h / 2, w, h, undefined, "FAST");
+  }
+
   function hexPoints(cx, cy, r) {
     const pts = [];
     for (let i = 0; i < 6; i++) {
@@ -342,7 +351,7 @@
       y = drawLines(doc, block, cx, y, lineH) + gap;
     });
 
-    // Bottom row: QR | seal | signing authority
+    // Bottom row: QR | signing authority
     const qr = 27;
     const qx = M;
     const qy = 160;
@@ -365,31 +374,12 @@
     doc.setTextColor(...INK);
     doc.text(rec.certificate_id, tx, qy + 24.6);
 
-    // Seal
-    const sy = qy + qr / 2;
-    const sealImg = await fileDataUrl(cfg.SEAL_IMAGE);
-    if (sealImg) {
-      doc.addImage(sealImg, "PNG", cx - 14, sy - 14, 28, 28);
-    } else {
-      doc.setDrawColor(...CARAMEL_L);
-      doc.setLineWidth(0.4);
-      doc.circle(cx, sy, 13);
-      doc.setLineWidth(0.2);
-      doc.setLineDashPattern([0.8, 0.8], 0);
-      doc.circle(cx, sy, 11.2);
-      doc.setLineDashPattern([], 0);
-      doc.setFont("times", "normal");
-      doc.setFontSize(7.5);
-      doc.setTextColor(...CARAMEL_L);
-      tracked(doc, "SEAL", cx, sy + 1, 0.8, "center");
-    }
-
-    // Signing authority
+    // Signing authority: stamp and signature together, above the line
     const sigW = 66;
     const sigX = W - M - sigW / 2;
-    const lineY = qy + 12;
+    const lineY = qy + 17;
     const sigImg = await fileDataUrl(cfg.SIGNATURE_IMAGE);
-    if (sigImg) doc.addImage(sigImg, "PNG", sigX - 21, lineY - 15, 42, 14);
+    if (sigImg) placeImage(doc, sigImg, sigX, lineY - 9.8, 56, 18.4);
     doc.setDrawColor(...INK);
     doc.setLineWidth(0.3);
     doc.line(sigX - sigW / 2, lineY, sigX + sigW / 2, lineY);

@@ -54,7 +54,7 @@
       course_name: "B.Sc. (Home Science)", semester: "VI", roll_number: "2023/HS/1148",
       college_name: "Government College for Women, Jaipur", training_name: "Crochet Product Design Internship",
       start_date: "2026-08-03", end_date: "2026-10-31", hours: 160, academic_year: "2026-27",
-      signatory_name: "Founder & Creative Director", signatory_designation: "The SYK Atelier",
+      signatory_name: "Srishti Kumawat", signatory_designation: "Founder",
       status: "published", issued_at: "2026-11-12T10:00:00Z",
     },
     {
@@ -62,7 +62,7 @@
       course_name: "B.A.", semester: "IV", roll_number: "BA-24-0632",
       college_name: "Maharani College, Jaipur", training_name: "Handmade Textile & Crochet Internship",
       start_date: "2026-07-01", end_date: "2026-09-15", hours: 128, academic_year: "2026-27",
-      signatory_name: "Founder & Creative Director", signatory_designation: "The SYK Atelier",
+      signatory_name: "Srishti Kumawat", signatory_designation: "Founder",
       status: "published", issued_at: "2026-09-20T10:00:00Z",
     },
     {
@@ -70,7 +70,7 @@
       course_name: "B.Des. (Fashion Design)", semester: "V", roll_number: "FD-22-017",
       college_name: "Jaipur School of Design", training_name: "Crochet Fashion Studio Internship",
       start_date: "2026-05-04", end_date: "2026-07-10", hours: 136, academic_year: "2025-26",
-      signatory_name: "Founder & Creative Director", signatory_designation: "The SYK Atelier",
+      signatory_name: "Srishti Kumawat", signatory_designation: "Founder",
       status: "published", issued_at: "2026-07-18T10:00:00Z",
     },
   ];
