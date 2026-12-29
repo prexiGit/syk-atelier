@@ -74,11 +74,17 @@ This needs [`supabase/products.sql`](supabase/products.sql) to be run once in th
 | `ORG_ADDRESS`, `ORG_CONTACT` | Optional lines under the letterhead on certificates |
 | `SIGNATURE_IMAGE` | Transparent PNG of the stamp and signature, printed on every new certificate. The signatory name and designation are fixed in `admin/index.html` so they always match the signature |
 
-### 3. Hero photo
+### 3. Logo
+The logo is used from two transparent, square PNGs. To change it, replace both files under the same
+names: `assets/images/logo.png` (480 px: certificates, large logo on pages) and
+`assets/images/logo-small.png` (192 px: header, admin, browser tab). Issued certificates keep the logo
+they were made with.
+
+### 4. Hero photo
 Replace `assets/images/hero.jpg` with the client's original photo (landscape, at least 2000 px
 wide, model on the right). The current file is cropped from the design reference.
 
-### 4. Netlify
+### 5. Netlify
 Drag this folder into Netlify (or connect the GitHub repo, publish directory `.`, no build
 command). `netlify.toml` already rewrites `/certificate/*` to the verification page and sets
 security headers. Then add the Netlify address to Supabase → Authentication → URL Configuration.
