@@ -217,7 +217,7 @@
     const display = await registerFonts(doc);
     const font = (style) => doc.setFont(...display(style));
     doc.setProperties({
-      title: `Certificate of Internship ${rec.certificate_id} – ${rec.student_name}`,
+      title: `Certificate of Internship – ${rec.student_name}`,
       subject: "Certificate of Internship",
       author: org,
       creator: `${org} Certificates`,
@@ -342,15 +342,7 @@
     doc.setTextColor(...INK);
     font("semibold");
     doc.setFontSize(11);
-    doc.text(["Scan QR Code", "for verification link"], tx, qy + 7);
-    doc.setFont("times", "normal");
-    doc.setFontSize(9);
-    doc.setTextColor(...INK_2);
-    doc.text("Certificate No.", tx, qy + 20);
-    doc.setFont("times", "bold");
-    doc.setFontSize(10.5);
-    doc.setTextColor(...INK);
-    doc.text(rec.certificate_id, tx, qy + 24.6);
+    doc.text(["Scan QR Code", "for verification link"], tx, qy + 12.6);
 
     // Signing authority: stamp and signature together, above the line
     const sigW = 66;
