@@ -4,8 +4,8 @@
  */
 (function () {
   "use strict";
-  const { api, esc, formatDate, renderPdf, downloadBlob, emblemSVG } = window.SYK;
-  const setEmblem = (kind) => (document.getElementById("v-emblem").innerHTML = emblemSVG(kind));
+  const { api, esc, formatDate, renderPdf, downloadBlob, emblemSVG, LOGO } = window.SYK;
+  const setEmblem = (kind) => (document.getElementById("v-emblem").innerHTML = kind ? emblemSVG(kind) : LOGO);
 
   const ICON_OK = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor" opacity=".15"/><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor"/><path d="M6 10.3l2.6 2.6L14 7.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const ICON_NO = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor" opacity=".12"/><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor"/><path d="M7 7l6 6m0-6l-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
