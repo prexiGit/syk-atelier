@@ -104,7 +104,8 @@ Undergraduate Curriculum) supplied by the client. Keep that wording when changin
   semester, roll number, college, academic year, start and completion dates, signing authority.
 - **Website only, not printed:** internship name and exact hours. The format has a fixed
   "minimum 120 hours".
-- **Added to the format:** letterhead and certificate number.
+- **Added to the format:** letterhead. The certificate number is not printed; it is in the admin panel, the
+  website and the QR link.
 - **Left out:** the format's notes to the institute, such as "(may be more than one)" and
   "(Static QR Code will not accepted)".
 
